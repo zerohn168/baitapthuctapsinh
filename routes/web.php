@@ -4,6 +4,8 @@ use Illuminate\Http\Request;
 use Faker\Guesser\Name;
 use Illuminate\Support\Facades\Route;
 use League\CommonMark\Extension\CommonMark\Node\Inline\Strong;
+use App\Http\Controllers\PostController;
+use App\Http\Controllers\CategoryController;
 
 Route::get('/hello', function () {
     return view('hello');
@@ -69,3 +71,7 @@ Route::prefix('contact')->group(function () {
     })->name('contact.submit');
 
 });
+
+// Resource routes cho Posts và Categories
+Route::resource('posts', PostController::class);
+Route::resource('categories', CategoryController::class);
