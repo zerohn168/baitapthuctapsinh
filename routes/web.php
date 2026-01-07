@@ -1,6 +1,9 @@
 <?php
 
+use Illuminate\Http\Request;
+use Faker\Guesser\Name;
 use Illuminate\Support\Facades\Route;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Strong;
 
 Route::get('/hello', function () {
     return view('hello');
@@ -45,4 +48,24 @@ Route::get('/user/{id}', function ($id) {
     }
 
     return view('user', ['user' => $user, 'users' => $users]);
+});
+Route::prefix('contact')->group(function () {
+
+    // GET /contact
+    Route::get('/', function () {
+        return view('contact');
+    })->name('contact.form');
+
+    // POST /contact
+    Route::post('/', function (Request $request) {
+        $name = $request->input('name');
+        $email = $request->input('email');
+
+        return "
+            <h2>Thông tin đã submit</h2>
+            <p><strong>Tên:</strong> $name</p>
+            <p><strong>Email:</strong> $email</p>
+        ";
+    })->name('contact.submit');
+
 });
