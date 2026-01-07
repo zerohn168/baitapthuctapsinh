@@ -5,3 +5,44 @@ use Illuminate\Support\Facades\Route;
 Route::get('/hello', function () {
     return view('hello');
 });
+
+Route::get('/user/{id}', function ($id) {
+    $users = [
+        [
+            'id' => 1,
+            'name' => 'Trần Văn A', 
+            'gender' => 'Nam'
+        ],
+        [
+            'id' => 2,
+            'name' => 'Trần Thị B', 
+            'gender' => 'Nữ'
+        ],
+        [
+            'id' => 3,
+            'name' => 'Nguyễn Văn C', 
+            'gender' => 'Nam'
+        ],
+        [
+            'id' => 4,
+            'name' => 'Lê Thị D', 
+            'gender' => 'Nữ'
+        ],
+        [
+            'id' => 5,
+            'name' => 'Phạm Văn E', 
+            'gender' => 'Nam'
+        ]
+    ];
+
+    // Tìm user có id tương ứng
+    $user = null;
+    foreach ($users as $u) {
+        if ($u['id'] == $id) {
+            $user = $u;
+            break;
+        }
+    }
+
+    return view('user', ['user' => $user, 'users' => $users]);
+});
