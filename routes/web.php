@@ -79,12 +79,12 @@ Route::prefix('don-hang')->middleware('auth')->group(function () {
 // User Authentication
 Route::middleware('guest')->group(function () {
     Route::get('/dang-nhap', [LoginController::class, 'showLoginForm'])->name('login');
-    Route::post('/dang-nhap', [LoginController::class, 'login']);
+    Route::post('/dang-nhap', [LoginController::class, 'login'])->name('login.post');
     Route::get('/dang-ky', [RegisterController::class, 'showRegistrationForm'])->name('register');
     Route::post('/dang-ky', [RegisterController::class, 'register']);
 });
 
-Route::post('/dang-xuat', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
+Route::get('/dang-xuat', [LoginController::class, 'logout'])->name('logout');
 
 // Admin Authentication
 Route::prefix('admin')->group(function () {

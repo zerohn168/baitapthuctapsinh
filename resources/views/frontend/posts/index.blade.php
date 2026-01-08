@@ -25,22 +25,24 @@
                         <div class="post-card">
                             <div class="post-image">
                                 <a href="{{ route('posts.show', $post->slug) }}">
-                                    @if($post->thumbnail)
-                                        <img src="{{ asset('storage/' . $post->thumbnail) }}" alt="{{ $post->name }}">
+                                    @if($post->featured_image)
+                                        <img src="{{ asset('storage/' . $post->featured_image) }}" alt="{{ $post->title }}" style="width: 100%; height: 200px; object-fit: cover;">
                                     @else
-                                        <img src="https://via.placeholder.com/400x200" alt="{{ $post->name }}">
+                                        <img src="https://via.placeholder.com/400x200" alt="{{ $post->title }}" style="width: 100%; height: 200px; object-fit: cover;">
                                     @endif
                                 </a>
                             </div>
                             <div class="post-info">
                                 <div class="post-meta">
+                                    @if($post->categories->count() > 0)
+                                        <span class="badge bg-primary me-2">{{ $post->categories->first()->name }}</span>
+                                    @endif
                                     <i class="fas fa-calendar me-1"></i> {{ $post->published_at ? $post->published_at->format('d/m/Y') : $post->created_at->format('d/m/Y') }}
-                                    <span class="ms-3"><i class="fas fa-eye me-1"></i> {{ $post->views ?? 0 }}</span>
                                 </div>
                                 <a href="{{ route('posts.show', $post->slug) }}" class="text-decoration-none">
-                                    <h5 class="post-title">{{ $post->name }}</h5>
+                                    <h5 class="post-title">{{ $post->title }}</h5>
                                 </a>
-                                <p class="post-excerpt">{{ $post->description }}</p>
+                                <p class="post-excerpt">{{ Str::limit($post->excerpt ?? $post->content, 100) }}</p>
                                 <a href="{{ route('posts.show', $post->slug) }}" class="btn btn-outline-primary btn-sm">
                                     Đọc tiếp <i class="fas fa-arrow-right ms-1"></i>
                                 </a>
@@ -109,18 +111,18 @@
                         @foreach($popularPosts as $popular)
                         <div class="d-flex mb-3">
                             <div class="flex-shrink-0">
-                                @if($popular->thumbnail)
-                                    <img src="{{ asset('storage/' . $popular->thumbnail) }}" alt="{{ $popular->name }}" class="rounded" width="80" height="60" style="object-fit: cover;">
+                                @if($popular->featured_image)
+                                    <img src="{{ asset('storage/' . $popular->featured_image) }}" alt="{{ $popular->title }}" class="rounded" width="80" height="60" style="object-fit: cover;">
                                 @else
-                                    <img src="https://via.placeholder.com/80x60" alt="{{ $popular->name }}" class="rounded" width="80" height="60">
+                                    <img src="https://via.placeholder.com/80x60" alt="{{ $popular->title }}" class="rounded" width="80" height="60">
                                 @endif
                             </div>
                             <div class="flex-grow-1 ms-3">
                                 <a href="{{ route('posts.show', $popular->slug) }}" class="text-decoration-none">
-                                    <h6 class="mb-1" style="font-size: 0.9rem;">{{ Str::limit($popular->name, 50) }}</h6>
+                                    <h6 class="mb-1" style="font-size: 0.9rem;">{{ Str::limit($popular->title, 50) }}</h6>
                                 </a>
                                 <small class="text-muted">
-                                    <i class="fas fa-eye me-1"></i> {{ $popular->views ?? 0 }} lượt xem
+                                    <i class="fas fa-calendar me-1"></i> {{ $popular->published_at ? $popular->published_at->format('d/m/Y') : $popular->created_at->format('d/m/Y') }}
                                 </small>
                             </div>
                         </div>

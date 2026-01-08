@@ -14,7 +14,7 @@
                         <p class="text-muted">Chào mừng bạn quay trở lại!</p>
                     </div>
 
-                    <form method="POST" action="{{ route('login') }}">
+                    <form method="POST" action="{{ route('login.post') }}">
                         @csrf
                         
                         <div class="mb-3">
@@ -45,9 +45,6 @@
                                 <input class="form-check-input" type="checkbox" name="remember" id="remember">
                                 <label class="form-check-label" for="remember">Ghi nhớ đăng nhập</label>
                             </div>
-                            @if (Route::has('password.request'))
-                            <a href="{{ route('password.request') }}" class="text-decoration-none small">Quên mật khẩu?</a>
-                            @endif
                         </div>
 
                         <button type="submit" class="btn btn-primary w-100 py-2 mb-3">

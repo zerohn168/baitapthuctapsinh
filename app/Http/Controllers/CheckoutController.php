@@ -33,7 +33,7 @@ class CheckoutController extends Controller
 
         $user = auth()->user();
 
-        return view('checkout.index', compact('cartItems', 'subtotal', 'shippingFee', 'total', 'user'));
+        return view('frontend.checkout.index', compact('cartItems', 'subtotal', 'shippingFee', 'total', 'user'));
     }
 
     /**
@@ -147,7 +147,7 @@ class CheckoutController extends Controller
             abort(403);
         }
 
-        return view('checkout.success', compact('order'));
+        return view('frontend.checkout.success', compact('order'));
     }
 
     /**

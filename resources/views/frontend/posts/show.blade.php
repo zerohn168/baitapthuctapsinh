@@ -1,6 +1,6 @@
 @extends('frontend.layouts.app')
 
-@section('title', $post->name)
+@section('title', $post->title)
 
 @section('content')
     <!-- Breadcrumb -->
@@ -10,7 +10,7 @@
                 <ol class="breadcrumb mb-0">
                     <li class="breadcrumb-item"><a href="{{ route('home') }}">Trang chủ</a></li>
                     <li class="breadcrumb-item"><a href="{{ route('posts.index') }}">Bài viết</a></li>
-                    <li class="breadcrumb-item active">{{ Str::limit($post->name, 30) }}</li>
+                    <li class="breadcrumb-item active">{{ Str::limit($post->title, 30) }}</li>
                 </ol>
             </nav>
         </div>
@@ -21,16 +21,15 @@
             <!-- Post Content -->
             <div class="col-lg-8">
                 <article class="card">
-                    @if($post->thumbnail)
-                    <img src="{{ asset('storage/' . $post->thumbnail) }}" alt="{{ $post->name }}" class="card-img-top" style="max-height: 400px; object-fit: cover;">
+                    @if($post->featured_image)
+                    <img src="{{ asset('storage/' . $post->featured_image) }}" alt="{{ $post->title }}" class="card-img-top" style="max-height: 400px; object-fit: cover;">
                     @endif
                     
                     <div class="card-body">
-                        <h1 class="card-title h2 mb-3">{{ $post->name }}</h1>
+                        <h1 class="card-title h2 mb-3">{{ $post->title }}</h1>
                         
                         <div class="post-meta text-muted mb-4">
                             <span class="me-3"><i class="fas fa-calendar me-1"></i> {{ $post->published_at ? $post->published_at->format('d/m/Y H:i') : $post->created_at->format('d/m/Y H:i') }}</span>
-                            <span class="me-3"><i class="fas fa-eye me-1"></i> {{ $post->views ?? 0 }} lượt xem</span>
                             @if($post->categories->count() > 0)
                             <span>
                                 <i class="fas fa-folder me-1"></i>
@@ -41,8 +40,8 @@
                             @endif
                         </div>
 
-                        @if($post->description)
-                        <div class="lead mb-4">{{ $post->description }}</div>
+                        @if($post->excerpt)
+                        <div class="lead mb-4">{{ $post->excerpt }}</div>
                         @endif
 
                         <div class="post-content">

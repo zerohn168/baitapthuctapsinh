@@ -88,7 +88,7 @@ class LoginController extends Controller
      */
     public function logout(Request $request)
     {
-        $isAdmin = Auth::user() && Auth::user()->isAdmin();
+        $isAdmin = Auth::check() ? Auth::user()->isAdmin() : false;
         
         Auth::logout();
         $request->session()->invalidate();

@@ -66,12 +66,9 @@
                         <i class="fas fa-user mr-2"></i> Hồ sơ
                     </a>
                     <div class="dropdown-divider"></div>
-                    <form action="{{ route('logout') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="dropdown-item">
-                            <i class="fas fa-sign-out-alt mr-2"></i> Đăng xuất
-                        </button>
-                    </form>
+                    <a href="{{ url('/dang-xuat') }}" class="dropdown-item">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Đăng xuất
+                    </a>
                 </div>
             </li>
         </ul>

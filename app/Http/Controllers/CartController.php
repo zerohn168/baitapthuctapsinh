@@ -29,67 +29,88 @@ class CartController extends Controller
      */
     public function add(Request $request)
     {
-        $request->validate([
-            'product_id' => 'required|exists:products,id',
-            'quantity' => 'required|integer|min:1'
-        ]);
-
-        $product = Product::findOrFail($request->product_id);
-        
-        // Kiểm tra tồn kho
-        if ($product->stock_quantity !== null && $product->stock_quantity < $request->quantity) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Số lượng sản phẩm trong kho không đủ'
-            ], 400);
+        try {
+            $request->validate([
+                'product_id' => 'required|exists:products,id',
+                'quantity' => 'required|integer|min:1'
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Dữ liệu không hợp lệ',
+                    'errors' => $e->errors()
+                ], 422);
+            }
+            throw $e;
         }
 
-        $cart = $this->getOrCreateCart();
-        
-        // Kiểm tra sản phẩm đã có trong giỏ hàng chưa
-        $cartItem = $cart->items()->where('product_id', $product->id)->first();
-        
-        $price = $product->sale_price ?: $product->regular_price;
-        
-        if ($cartItem) {
-            $newQuantity = $cartItem->quantity + $request->quantity;
+        try {
+            $product = Product::findOrFail($request->product_id);
             
             // Kiểm tra tồn kho
-            if ($product->stock_quantity !== null && $product->stock_quantity < $newQuantity) {
+            if ($product->stock_quantity !== null && $product->stock_quantity < $request->quantity) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Số lượng sản phẩm trong kho không đủ'
                 ], 400);
             }
+
+            $cart = $this->getOrCreateCart();
             
-            $cartItem->update([
-                'quantity' => $newQuantity,
-                'price' => $price,
-                'total' => $newQuantity * $price
-            ]);
-        } else {
-            $cart->items()->create([
-                'product_id' => $product->id,
-                'quantity' => $request->quantity,
-                'price' => $price,
-                'total' => $request->quantity * $price
-            ]);
+            // Kiểm tra sản phẩm đã có trong giỏ hàng chưa
+            $cartItem = $cart->items()->where('product_id', $product->id)->first();
+            
+            $price = $product->sale_price ?: $product->regular_price;
+            
+            if ($cartItem) {
+                $newQuantity = $cartItem->quantity + $request->quantity;
+                
+                // Kiểm tra tồn kho
+                if ($product->stock_quantity !== null && $product->stock_quantity < $newQuantity) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Số lượng sản phẩm trong kho không đủ'
+                    ], 400);
+                }
+                
+                $cartItem->update([
+                    'quantity' => $newQuantity,
+                    'price' => $price,
+                    'total' => $newQuantity * $price
+                ]);
+            } else {
+                $cart->items()->create([
+                    'product_id' => $product->id,
+                    'quantity' => $request->quantity,
+                    'price' => $price,
+                    'total' => $request->quantity * $price
+                ]);
+            }
+
+            // Cập nhật tổng giỏ hàng
+            $this->updateCartTotal($cart);
+
+            $cartCount = $cart->items()->sum('quantity');
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Đã thêm sản phẩm vào giỏ hàng',
+                    'cart_count' => $cartCount
+                ]);
+            }
+
+            return redirect()->back()->with('success', 'Đã thêm sản phẩm vào giỏ hàng');
+        } catch (\Exception $e) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Có lỗi xảy ra: ' . $e->getMessage()
+                ], 500);
+            }
+            return redirect()->back()->with('error', 'Có lỗi xảy ra: ' . $e->getMessage());
         }
-
-        // Cập nhật tổng giỏ hàng
-        $this->updateCartTotal($cart);
-
-        $cartCount = $cart->items()->sum('quantity');
-
-        if ($request->ajax()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Đã thêm sản phẩm vào giỏ hàng',
-                'cart_count' => $cartCount
-            ]);
-        }
-
-        return redirect()->back()->with('success', 'Đã thêm sản phẩm vào giỏ hàng');
     }
 
     /**

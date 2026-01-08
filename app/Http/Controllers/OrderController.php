@@ -8,14 +8,6 @@ use Illuminate\Http\Request;
 class OrderController extends Controller
 {
     /**
-     * Constructor - Yêu cầu đăng nhập
-     */
-    public function __construct()
-    {
-        $this->middleware('auth');
-    }
-
-    /**
      * Lịch sử đơn hàng
      */
     public function index(Request $request)
@@ -32,7 +24,7 @@ class OrderController extends Controller
             ->paginate(10)
             ->appends($request->query());
 
-        return view('orders.index', compact('orders'));
+        return view('frontend.orders.index', compact('orders'));
     }
 
     /**
@@ -45,7 +37,7 @@ class OrderController extends Controller
             ->with('items')
             ->firstOrFail();
 
-        return view('orders.show', compact('order'));
+        return view('frontend.orders.show', compact('order'));
     }
 
     /**

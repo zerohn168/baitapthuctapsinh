@@ -383,12 +383,9 @@
                             @endif
                             <li><hr class="dropdown-divider"></li>
                             <li>
-                                <form action="{{ route('logout') }}" method="POST">
-                                    @csrf
-                                    <button type="submit" class="dropdown-item">
-                                        <i class="fas fa-sign-out-alt me-2"></i> Đăng xuất
-                                    </button>
-                                </form>
+                                <a class="dropdown-item" href="{{ url('/dang-xuat') }}">
+                                    <i class="fas fa-sign-out-alt me-2"></i> Đăng xuất
+                                </a>
                             </li>
                         </ul>
                     </li>
@@ -496,18 +493,30 @@
                     quantity: quantity
                 })
             })
-            .then(response => response.json())
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(err => { throw err; });
+                }
+                return response.json();
+            })
             .then(data => {
                 if (data.success) {
                     document.getElementById('cart-count').textContent = data.cart_count;
                     alert(data.message);
                 } else {
-                    alert(data.message);
+                    alert(data.message || 'Có lỗi xảy ra');
                 }
             })
             .catch(error => {
                 console.error('Error:', error);
-                alert('Có lỗi xảy ra, vui lòng thử lại');
+                if (error.message) {
+                    alert(error.message);
+                } else if (error.errors) {
+                    const firstError = Object.values(error.errors)[0][0];
+                    alert(firstError);
+                } else {
+                    alert('Có lỗi xảy ra, vui lòng thử lại');
+                }
             });
         }
     </script>
