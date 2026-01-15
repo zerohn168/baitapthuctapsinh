@@ -61,6 +61,7 @@ Route::prefix('thanh-toan')->group(function () {
     Route::get('/', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('/', [CheckoutController::class, 'store'])->name('checkout.store');
     Route::get('/thanh-cong/{orderNumber}', [CheckoutController::class, 'success'])->name('checkout.success');
+    Route::get('/vnpay-return', [CheckoutController::class, 'vnpayReturn'])->name('checkout.vnpay.return');
 });
 
 // Đơn hàng (yêu cầu đăng nhập)
@@ -87,9 +88,9 @@ Route::middleware('guest')->group(function () {
 Route::get('/dang-xuat', [LoginController::class, 'logout'])->name('logout');
 
 // Admin Authentication
-Route::prefix('admin')->group(function () {
-    Route::get('/login', [LoginController::class, 'showAdminLoginForm'])->name('admin.login');
-    Route::post('/login', [LoginController::class, 'adminLogin']);
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', [LoginController::class, 'showAdminLoginForm'])->name('login');
+    Route::post('/login', [LoginController::class, 'adminLogin'])->name('login.submit');
 });
 
 /*
