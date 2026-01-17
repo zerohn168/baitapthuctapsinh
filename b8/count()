@@ -1,0 +1,1 @@
+'Total email_logs: ' . DB::table('email_logs')- . PHP_EOL;
